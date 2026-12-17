@@ -1,0 +1,48 @@
+import { resource, sleep, spawn, type Operation } from "effection";
+import { DiddaemonError, type IssuerConnection, type RemoteCredential } from "./diddaemon.ts";
+
+/**
+ * A stand-in for diddaemon, in memory, for trying the app without one. Every issuance is
+ * accepted by an imaginary wallet after `acceptAfterMs`. Recipients whose email starts with
+ * `nowallet` have no wallet. It issues nothing real.
+ */
+export function useDemoConnection(options: { acceptAfterMs?: number } = {}): Operation<IssuerConnection> {
+  const acceptAfterMs = options.acceptAfterMs ?? 3_000;
+  return resource(function* (provide) {
+    const ops = new Map<string, RemoteCredential>();
+    let counter = 0;
+    const said = () => `EDemoCredential${String(++counter).padStart(29, "0")}`;
+    const later = function* (body: () => void): Operation<void> {
+      yield* spawn(function* () {
+        yield* sleep(acceptAfterMs);
+        body();
+      });
+    };
+    yield* provide({
+      aid: "EDemoIssuer000000000000000000000000000000000",
+      *issue(input) {
+        const email = "email" in input.recipient ? input.recipient.email : "";
+        if (email.startsWith("nowallet")) throw new DiddaemonError(404, "no_holder");
+        if (ops.has(input.operationId)) return;
+        const op: RemoteCredential = { operationId: input.operationId, state: "pending", reason: null, said: null };
+        ops.set(input.operationId, op);
+        yield* later(() => {
+          op.state = "issued";
+          op.said = said();
+        });
+      },
+      *list() {
+        return [...ops.values()].map((op) => ({ ...op }));
+      },
+      *revoke(operationId) {
+        const op = ops.get(operationId);
+        if (!op) throw new DiddaemonError(404, "not_found");
+        if (op.state !== "issued") throw new DiddaemonError(409, "not_issued");
+        op.state = "revoking";
+        yield* later(() => {
+          op.state = "revoked";
+        });
+      },
+    });
+  });
+}
