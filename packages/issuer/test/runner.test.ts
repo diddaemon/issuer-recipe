@@ -85,6 +85,17 @@ test("no wallet for the email fails with its own code; an expired offer reads ex
     assert.equal(me.body.latest.residence!.state, "pending");
   }));
 
+test("a wallet that does not take the credential is named as the reason, not the issuer's account", () =>
+  withIssuer(function* ({ issuer, fake, resident }) {
+    fake.failures.set(schemaOf("permit"), [new DiddaemonError(409, "holder_schema_not_pinned")]);
+    const ana = yield* resident();
+    yield* ana.call<BatchView>("POST", "/api/batches", { request: "everything", idempotencyKey: "click-0006" });
+    yield* issuer.runner.idle();
+    const me = yield* ana.call<MeView>("GET", "/api/me");
+    assert.equal(me.body.latest.permit!.failure, "rejected");
+    assert.match(me.body.latest.permit!.reason!, /wallet/);
+  }));
+
 test("a restart resubmits accepted work under the same operation ids and keeps polling the rest", async () => {
   const dir = await import("node:fs/promises").then((fs) => fs.mkdtemp(`${process.env.TMPDIR ?? "/tmp"}/issuer-`));
   const path = `${dir}/issuer.sqlite`;

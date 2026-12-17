@@ -86,6 +86,7 @@ function* afterSender(): Operation<void> {
 
 const FAILURES: Record<string, { failure: FailureCode; reason: string }> = {
   no_holder: { failure: "no_wallet", reason: "No wallet is set up for this email yet." },
+  holder_schema_not_pinned: { failure: "rejected", reason: "This wallet does not take this kind of credential." },
 };
 
 /**
