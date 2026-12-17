@@ -1,4 +1,4 @@
-import { createQueue, createSignal, resource, sleep, spawn, type Operation } from "effection";
+import { call, createQueue, createSignal, resource, sleep, spawn, type Operation } from "effection";
 import { attributesFrom, type IssuerDefinition } from "../core/index.ts";
 import type { FailureCode } from "../core/batch.ts";
 import { asDiddaemonError, type IssuerConnection, type Recipient, type RemoteCredential } from "./diddaemon.ts";
@@ -72,7 +72,16 @@ class Done {
   }
   *wait(): Operation<void> {
     yield* this.#queue.next();
+    yield* afterSender();
   }
+}
+
+/**
+ * A notification resumes its receiver inside the sender's own step. Let the sender finish that
+ * step first, so a receiver that goes on to end the scope never halts a worker mid-step.
+ */
+function* afterSender(): Operation<void> {
+  yield* call(() => Promise.resolve());
 }
 
 const FAILURES: Record<string, { failure: FailureCode; reason: string }> = {
@@ -260,6 +269,7 @@ export function useRunner(options: RunnerOptions): Operation<Runner> {
       *idle() {
         const changes = yield* drained;
         while (waiting > 0) yield* changes.next();
+        yield* afterSender();
       },
     });
   });

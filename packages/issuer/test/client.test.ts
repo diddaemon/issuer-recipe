@@ -107,3 +107,14 @@ test("an unreachable diddaemon is a typed error at sign-in", () =>
       assert.equal(error.status, 0);
     }
   }));
+
+test("the issuer stops cleanly right after its queue drains", () =>
+  run(function* () {
+    const fake = yield* useHttpFake();
+    const connection = yield* connectDiddaemon(login(fake.origin));
+    const ctx = yield* useIssuer({ connection });
+    const ana = yield* ctx.resident();
+    yield* ana.call("POST", "/api/batches", { request: "everything", idempotencyKey: "real-0003" });
+    yield* ctx.issuer.runner.idle();
+    assert.equal(fake.ops.size, 3);
+  }));
