@@ -1,7 +1,7 @@
 import { call, createQueue, createSignal, resource, sleep, spawn, type Operation } from "effection";
 import { attributesFrom, type IssuerDefinition } from "../core/index.ts";
 import type { FailureCode } from "../core/batch.ts";
-import { asDiddaemonError, type IssuerConnection, type Recipient, type RemoteCredential } from "./diddaemon.ts";
+import { asDiddaemonError, type IssuerConnection, type RemoteCredential } from "./diddaemon.ts";
 import type { IssuanceRow, IssuanceStore, RecordSource } from "./store.ts";
 
 /** keri-ts's reasons for an offer the holder did not accept before its deadline. */
@@ -12,7 +12,7 @@ export interface RunnerOptions {
   connection: IssuerConnection;
   store: IssuanceStore;
   records: RecordSource;
-  /** The holders' tenant, when it is not the issuer's own. */
+  /** The tenant whose wallets are looked up by email, when it is not the issuer's own. */
   holderTenant?: string;
   /** Issuances waiting or being submitted at most; more answers busy. Default 64. */
   capacity?: number;
@@ -86,7 +86,6 @@ function* afterSender(): Operation<void> {
 
 const FAILURES: Record<string, { failure: FailureCode; reason: string }> = {
   no_holder: { failure: "no_wallet", reason: "No wallet is set up for this email yet." },
-  holder_schema_not_pinned: { failure: "rejected", reason: "This wallet does not take this kind of credential." },
 };
 
 /**
@@ -119,13 +118,11 @@ export function useRunner(options: RunnerOptions): Operation<Runner> {
       const offering = offerings.get(row.offering);
       const record = person?.records[row.offering];
       if (!person || !offering || !record) return fail(row, "rejected", "The record for this credential is missing.");
-      const recipient: Recipient = options.holderTenant
-        ? { tenant: options.holderTenant, email: person.email }
-        : { email: person.email };
       try {
+        const wallet = yield* connection.discover({ email: person.email, tenant: options.holderTenant });
         yield* connection.issue({
           schema: offering.schema,
-          recipient,
+          recipient: { oobi: wallet.oobi },
           attributes: attributesFrom(offering.fields, record),
           operationId: row.id,
         });

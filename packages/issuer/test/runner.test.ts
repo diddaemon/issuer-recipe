@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { run, spawn } from "effection";
 import type { BatchView, MeView } from "../src/core/index.ts";
 import { DiddaemonError } from "../src/server/diddaemon.ts";
-import { definition, FakeDiddaemon, store } from "./fixtures.ts";
+import { definition, FakeDiddaemon, store, walletOobi } from "./fixtures.ts";
 import { useIssuer, withIssuer } from "./harness.ts";
 
 const schemaOf = (offering: string) => definition().offerings.find((item) => item.id === offering)!.schema;
@@ -19,7 +19,8 @@ test("a set issues three credentials, each its own operation, read by one poll",
     assert.equal(fake.issueCalls.length, 3);
     assert.deepEqual(new Set(fake.issueCalls), new Set(made.body.issuances.map((item) => item.id)));
     const op = fake.ops.get(made.body.issuances[1]!.id)!;
-    assert.deepEqual(op.recipient, { tenant: "holders", email: "ana@example.test" });
+    assert.deepEqual(op.recipient, { oobi: walletOobi("ana@example.test") });
+    assert.deepEqual(fake.discoverCalls[0], { tenant: "holders", email: "ana@example.test" });
     assert.deepEqual(op.attributes, { holderName: "Ana Example", address: { street: "1 Main St", city: "Springfield" } });
 
     fake.acceptAll();
@@ -73,27 +74,20 @@ test("partial failure shows 2 of 3 issued, and retry starts only the failed one"
 
 test("no wallet for the email fails with its own code; an expired offer reads expired", () =>
   withIssuer(function* ({ issuer, fake, resident }) {
-    fake.failures.set(schemaOf("permit"), [new DiddaemonError(404, "no_holder")]);
     const ana = yield* resident();
     const made = yield* ana.call<BatchView>("POST", "/api/batches", { request: "everything", idempotencyKey: "click-0005" });
     yield* issuer.runner.idle();
+    fake.unknown.add("ben@example.test");
+    const ben = yield* resident("ben@example.test", "10.0.0.7");
+    yield* ben.call("POST", "/api/batches", { request: "permit", idempotencyKey: "click-0006" });
+    yield* issuer.runner.idle();
+    assert.equal((yield* ben.call<MeView>("GET", "/api/me")).body.latest.permit!.failure, "no_wallet");
+    assert.equal(fake.issueCalls.length, 3, "nothing is issued without an OOBI");
     fake.expire(made.body.issuances.find((item) => item.offering === "license")!.id);
     yield* issuer.runner.poll();
     const me = yield* ana.call<MeView>("GET", "/api/me");
-    assert.equal(me.body.latest.permit!.failure, "no_wallet");
     assert.equal(me.body.latest.license!.state, "expired");
     assert.equal(me.body.latest.residence!.state, "pending");
-  }));
-
-test("a wallet that does not take the credential is named as the reason, not the issuer's account", () =>
-  withIssuer(function* ({ issuer, fake, resident }) {
-    fake.failures.set(schemaOf("permit"), [new DiddaemonError(409, "holder_schema_not_pinned")]);
-    const ana = yield* resident();
-    yield* ana.call<BatchView>("POST", "/api/batches", { request: "everything", idempotencyKey: "click-0006" });
-    yield* issuer.runner.idle();
-    const me = yield* ana.call<MeView>("GET", "/api/me");
-    assert.equal(me.body.latest.permit!.failure, "rejected");
-    assert.match(me.body.latest.permit!.reason!, /wallet/);
   }));
 
 test("a restart resubmits accepted work under the same operation ids and keeps polling the rest", async () => {

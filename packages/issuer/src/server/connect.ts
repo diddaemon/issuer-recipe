@@ -15,6 +15,9 @@ export function* connectDiddaemon(login: DiddaemonLogin): Operation<IssuerConnec
   const client = yield* guarded(() => createIssuerClient(login));
   return {
     aid: client.aid,
+    *discover(by) {
+      return yield* guarded(() => client.discover(by));
+    },
     *issue(input) {
       yield* guarded(() => client.issue(input));
     },

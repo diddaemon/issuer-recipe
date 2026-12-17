@@ -45,6 +45,13 @@ HTTP API and React pages. Mount it in an existing React app or run the stock app
 | `/api/staff/session`, `GET /api/staff/issuances`, `POST /api/staff/issuances/:id/revoke`, `…/reissue` | Staff console |
 | `GET /oobi/:said`, `GET /healthz`, `GET /robots.txt` | Schemas; health; no indexing |
 
+## How a credential finds its wallet
+
+The organization's agent can issue to any identifier whose OOBI it has resolved. The recipe knows a
+person by the wallet email on their record, so it first asks diddaemon for that email's OOBI
+(`discover`), then issues to the OOBI (`issue`). When the wallets belong to another diddaemon tenant,
+name it in `DD_HOLDER_TENANT`; that tenant's manager must allow the lookup. Issuing needs no permission.
+
 ## Run the stock app
 
 Node 24 or later.

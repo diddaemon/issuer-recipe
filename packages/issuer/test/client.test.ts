@@ -7,6 +7,8 @@ import { connectDiddaemon } from "../src/server/connect.ts";
 import { DiddaemonError } from "../src/server/diddaemon.ts";
 import { useIssuer } from "./harness.ts";
 
+const ANA_OOBI = "http://wallets.test/oobi/EAna/agent";
+
 interface Op { operation_id: string; state: string; reason: string | null; credential: Record<string, unknown>; issued_at: string; revocation: string | null }
 
 /**
@@ -30,10 +32,14 @@ function* useHttpFake(): Operation<{ origin: string; ops: Map<string, Op>; signe
     if (req.headers["signature"] && req.headers["signature-input"]) signed.push(`${req.method} ${req.url}`);
     const url = req.url ?? "";
     if (req.method === "GET" && url === "/v1/account") return reply(200, { identity: { aid: "EOrgRootAid000000000000000000000000000000000", status: "ready" } });
+    if (req.method === "POST" && url === "/v1/issuer/recipients/discover") {
+      const body = await read(req);
+      if (body.email !== "ana@example.test" || body.tenant !== "holders") return reply(404, { code: "no_holder", message: "No holder" });
+      return reply(200, { aid: "EAna", oobi: ANA_OOBI });
+    }
     if (req.method === "POST" && url === "/v1/issuer/credentials") {
       const body = await read(req);
-      const recipient = body.recipient as { tenant?: string; email: string };
-      if (recipient.email !== "ana@example.test" || recipient.tenant !== "holders") return reply(404, { code: "no_holder", message: "No holder" });
+      if ((body.recipient as { oobi?: string }).oobi !== ANA_OOBI) return reply(400, { code: "bad_request", message: "Name the recipient by OOBI" });
       const id = String(body.operation_id);
       const op = ops.get(id) ?? {
         operation_id: id, state: "pending", reason: null, revocation: null, issued_at: new Date().toISOString(),

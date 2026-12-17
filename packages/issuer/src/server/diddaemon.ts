@@ -1,7 +1,7 @@
 import type { Operation } from "effection";
 
-/** Who a credential goes to. `{tenant, email}` names a holder in another tenant, which must grant the issuer. */
-export type Recipient = { email: string } | { aid: string } | { tenant: string; email: string };
+/** Who a credential goes to: any identifier by its OOBI, or by an AID the organization's agent has resolved. */
+export type Recipient = { oobi: string } | { aid: string };
 
 /** One of the issuer's operations as diddaemon reports it. */
 export interface RemoteCredential {
@@ -18,6 +18,11 @@ export interface RemoteCredential {
 export interface IssuerConnection {
   /** The organization's root AID. */
   readonly aid: string;
+  /**
+   * Find a wallet's OOBI from its email, in the organization's own tenant or in `tenant`, which
+   * must allow the organization this lookup. Issuing to the OOBI needs no such permission.
+   */
+  discover(by: { email: string; tenant?: string }): Operation<{ aid: string; oobi: string }>;
   /** Start an issuance. The same `operationId` twice is the same operation. */
   issue(input: {
     schema: string;

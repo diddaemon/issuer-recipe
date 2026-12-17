@@ -20,9 +20,12 @@ export function useDemoConnection(options: { acceptAfterMs?: number } = {}): Ope
     };
     yield* provide({
       aid: "EDemoIssuer000000000000000000000000000000000",
-      *issue(input) {
-        const email = "email" in input.recipient ? input.recipient.email : "";
+      *discover({ email }) {
         if (email.startsWith("nowallet")) throw new DiddaemonError(404, "no_holder");
+        const aid = "EDemoWallet000000000000000000000000000000000";
+        return { aid, oobi: `http://wallet.invalid/oobi/${aid}/agent` };
+      },
+      *issue(input) {
         if (ops.has(input.operationId)) return;
         const op: RemoteCredential = { operationId: input.operationId, state: "pending", reason: null, said: null };
         ops.set(input.operationId, op);

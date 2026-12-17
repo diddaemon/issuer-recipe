@@ -100,6 +100,9 @@ interface FakeOp {
   attributes: Record<string, unknown>;
 }
 
+/** The OOBI the fake discovers for an email. */
+export const walletOobi = (email: string) => `http://wallets.test/oobi/E${email}/agent`;
+
 /**
  * diddaemon's issuer API, in memory. Issue calls can be held until released, and failures are
  * scripted per schema.
@@ -109,6 +112,9 @@ export class FakeDiddaemon implements IssuerConnection {
   readonly ops = new Map<string, FakeOp>();
   readonly issueCalls: string[] = [];
   readonly revokeCalls: string[] = [];
+  readonly discoverCalls: { email: string; tenant?: string }[] = [];
+  /** Emails with no wallet. */
+  readonly unknown = new Set<string>();
   listCalls = 0;
   /** Thrown by issue for a schema, once per entry. */
   readonly failures = new Map<string, DiddaemonError[]>();
@@ -116,6 +122,13 @@ export class FakeDiddaemon implements IssuerConnection {
   hold = false;
   #released = createQueue<void, never>();
   #arrived = createQueue<string, never>();
+
+  *discover(by: { email: string; tenant?: string }): Operation<{ aid: string; oobi: string }> {
+    this.discoverCalls.push(by);
+    if (this.down) throw new DiddaemonError(0, "unreachable");
+    if (this.unknown.has(by.email)) throw new DiddaemonError(404, "no_holder");
+    return { aid: `E${by.email}`, oobi: walletOobi(by.email) };
+  }
 
   *issue(input: Parameters<IssuerConnection["issue"]>[0]): Operation<void> {
     this.issueCalls.push(input.operationId);
