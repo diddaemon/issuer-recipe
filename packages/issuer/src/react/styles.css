@@ -2,6 +2,8 @@
  * @diddaemon/issuer default styles. Every color, radius and font comes from the definition's
  * theme, as --issuer-* custom properties. Override any rule in your own stylesheet.
  */
+/* The issuer's chrome runs edge to edge, so the browser's default page margin goes. */
+html, body { margin: 0; }
 .issuer-root {
   min-height: 100vh;
   display: flex;
@@ -26,6 +28,7 @@
 .issuer-main { flex: 1; outline: none; }
 .issuer-muted { color: var(--issuer-muted); }
 .issuer-strong { font-weight: 600; }
+.issuer-nowrap { white-space: nowrap; }
 .issuer-loading { padding: 4rem 1.5rem; text-align: center; color: var(--issuer-muted); }
 
 /* notice strip */
@@ -77,14 +80,19 @@
 .issuer-card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .issuer-card {
   background: var(--issuer-card); color: var(--issuer-card-text); border-radius: var(--issuer-radius);
-  padding: 1.5rem 1.25rem 2rem; min-height: 9.5rem; box-shadow: 0 2px 10px rgba(0, 0, 0, .12);
+  padding: 1.25rem 1.25rem 1.35rem; box-shadow: 0 2px 10px rgba(0, 0, 0, .12);
 }
-.issuer-card h3 { font-size: 1.375rem; margin-bottom: .75rem; }
-.issuer-card-links { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
-.issuer-card-links a { color: inherit; display: inline-flex; align-items: center; gap: .3rem; font-size: .9375rem; }
+.issuer-card h3 { font-size: 1.375rem; margin-bottom: .5rem; }
+.issuer-card-links { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .35rem; }
+.issuer-card-links a { color: inherit; font-size: 1rem; font-weight: 600; }
+.issuer-card-links .issuer-chevron { margin-left: .3rem; vertical-align: -.1em; }
 .issuer-card-links a:hover { text-decoration-thickness: 2px; }
-.issuer-card-blurb { margin: 0 0 .35rem; font-size: .9375rem; }
-.issuer-card-empty { margin: 0; font-size: .875rem; opacity: .82; }
+.issuer-card-blurb { margin: 0; font-size: .9375rem; }
+.issuer-card-soon { margin: .6rem 0 0; }
+.issuer-tag {
+  display: inline-block; padding: .1rem .55rem; border: 1px solid currentColor; border-radius: 999px;
+  font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; opacity: .75;
+}
 
 /* pages */
 .issuer-page-head { background: var(--issuer-surface); border-bottom: 1px solid var(--issuer-border); padding: 1.25rem 0 1.75rem; }

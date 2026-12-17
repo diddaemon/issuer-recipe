@@ -151,19 +151,28 @@ export function CategoryCard({ category }: { category: Category }) {
   return (
     <section className="issuer-card" aria-labelledby={headingId}>
       <h3 id={headingId}>{category.title}</h3>
+      <p className="issuer-card-blurb">{category.blurb}</p>
       {departments.length ? (
         <ul className="issuer-card-links">
-          {departments.map((department) => (
-            <li key={department.id}>
-              <Link to={`/departments/${department.id}`}>{department.name}<Chevron /></Link>
-            </li>
-          ))}
+          {departments.flatMap((department) =>
+            department.offerings.map((id) => {
+              const offering = definition?.offerings.find((item) => item.id === id);
+              if (!offering) return null;
+              return (
+                <li key={`${department.id}:${id}`}>
+                  <Link to={`/departments/${department.id}`}>
+                    Request your {offering.title} <span className="issuer-nowrap">credential<Chevron /></span>
+                  </Link>
+                </li>
+              );
+            }),
+          )}
         </ul>
       ) : (
-        <>
-          <p className="issuer-card-blurb">{category.blurb}</p>
-          <p className="issuer-card-empty">Nothing is available to request here yet.</p>
-        </>
+        <p className="issuer-card-soon">
+          <span className="issuer-tag">Coming soon</span>
+          <span className="issuer-visually-hidden">: nothing is available to request here yet.</span>
+        </p>
       )}
     </section>
   );
