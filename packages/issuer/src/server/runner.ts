@@ -85,7 +85,7 @@ function* afterSender(): Operation<void> {
 }
 
 const FAILURES: Record<string, { failure: FailureCode; reason: string }> = {
-  no_holder: { failure: "no_wallet", reason: "No wallet is set up for this person's email yet." },
+  no_holder: { failure: "no_wallet", reason: "No wallet is set up for this email yet." },
 };
 
 /**
