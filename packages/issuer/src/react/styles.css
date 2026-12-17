@@ -1,0 +1,170 @@
+/*
+ * @diddaemon/issuer default styles. Every color, radius and font comes from the definition's
+ * theme, as --issuer-* custom properties. Override any rule in your own stylesheet.
+ */
+.issuer-root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--issuer-page);
+  color: var(--issuer-text);
+  font-family: var(--issuer-font);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.issuer-root *, .issuer-root *::before, .issuer-root *::after { box-sizing: border-box; }
+.issuer-root :focus-visible { outline: 3px solid var(--issuer-focus); outline-offset: 2px; }
+.issuer-root h1, .issuer-root h2, .issuer-root h3 { font-family: var(--issuer-heading-font); line-height: 1.2; margin: 0; }
+.issuer-root h1:focus { outline: none; }
+.issuer-wrap { width: 100%; max-width: 72rem; margin: 0 auto; padding: 0 1.5rem; }
+.issuer-visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.issuer-skip { position: absolute; left: -999px; top: 0; z-index: 10; padding: .5rem 1rem; background: var(--issuer-surface); color: var(--issuer-text); }
+.issuer-skip:focus { left: .5rem; top: .5rem; }
+.issuer-main { flex: 1; outline: none; }
+.issuer-muted { color: var(--issuer-muted); }
+.issuer-strong { font-weight: 600; }
+.issuer-loading { padding: 4rem 1.5rem; text-align: center; color: var(--issuer-muted); }
+
+/* notice strip */
+.issuer-notice { background: var(--issuer-footer); color: var(--issuer-footer-text); font-size: .8125rem; padding: .3rem 0; }
+
+/* header */
+.issuer-header { background: var(--issuer-surface); border-bottom: 1px solid var(--issuer-border); }
+.issuer-header-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.25rem; }
+.issuer-brand { display: inline-flex; align-items: center; color: var(--issuer-brand); text-decoration: none; }
+.issuer-logo { height: 2.75rem; width: auto; display: block; }
+.issuer-brand-name { font-family: var(--issuer-heading-font); font-size: 1.75rem; font-weight: 700; }
+.issuer-account { display: flex; align-items: center; gap: .75rem; }
+.issuer-person { font-weight: 600; }
+.issuer-subnav { background: var(--issuer-page); border-top: 1px solid var(--issuer-border); }
+.issuer-subnav .issuer-wrap { display: flex; gap: 1.5rem; }
+.issuer-subnav-link { display: inline-block; padding: .55rem 0 .45rem; color: var(--issuer-text); text-decoration: none; font-size: .875rem; font-weight: 600; border-bottom: 3px solid transparent; }
+.issuer-subnav-link[aria-current="page"] { border-bottom-color: var(--issuer-brand); }
+.issuer-subnav-link:hover { border-bottom-color: var(--issuer-border); }
+
+/* buttons */
+.issuer-pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 2.25rem; padding: 0 1.5rem; border-radius: 999px; border: 2px solid transparent;
+  font: inherit; font-weight: 600; font-size: .9375rem; text-decoration: none; cursor: pointer; white-space: nowrap;
+}
+.issuer-pill:disabled { opacity: .55; cursor: not-allowed; }
+.issuer-pill-primary { background: var(--issuer-brand); color: var(--issuer-brand-text); border-color: var(--issuer-brand-text); }
+.issuer-pill-primary:not(:disabled):hover { filter: brightness(1.25); }
+.issuer-pill-light { background: var(--issuer-surface); color: var(--issuer-brand); border-color: var(--issuer-brand); }
+.issuer-pill-light:not(:disabled):hover { background: var(--issuer-page); }
+.issuer-pill-dark { background: var(--issuer-footer); color: var(--issuer-footer-text); border-color: var(--issuer-footer); }
+.issuer-pill-danger { background: var(--issuer-surface); color: var(--issuer-danger); border-color: var(--issuer-danger); }
+.issuer-pill-large { min-height: 3rem; padding: 0 2rem; font-size: 1.0625rem; }
+.issuer-text-link { display: inline-flex; align-items: center; gap: .35rem; color: var(--issuer-brand); font-weight: 600; }
+
+/* hero */
+.issuer-hero { background: var(--issuer-accent) center / cover no-repeat; padding: 2.25rem 0; }
+.issuer-hero-panel {
+  max-width: 35rem; margin-left: auto; margin-right: auto; background: rgba(20, 20, 20, .62); color: #fff;
+  border-radius: var(--issuer-radius); padding: 1.5rem 1.25rem;
+}
+.issuer-hero-panel h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); }
+.issuer-hero-panel p { margin: .75rem 0 0; }
+.issuer-hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
+
+/* categories */
+.issuer-categories { padding: 2.5rem 0 4rem; }
+.issuer-categories h2 { color: var(--issuer-brand); font-size: 1.75rem; margin-bottom: 1.5rem; }
+.issuer-card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.issuer-card {
+  background: var(--issuer-card); color: var(--issuer-card-text); border-radius: var(--issuer-radius);
+  padding: 1.5rem 1.25rem 2rem; min-height: 9.5rem; box-shadow: 0 2px 10px rgba(0, 0, 0, .12);
+}
+.issuer-card h3 { font-size: 1.375rem; margin-bottom: .75rem; }
+.issuer-card-links { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.issuer-card-links a { color: inherit; display: inline-flex; align-items: center; gap: .3rem; font-size: .9375rem; }
+.issuer-card-links a:hover { text-decoration-thickness: 2px; }
+.issuer-card-blurb { margin: 0 0 .35rem; font-size: .9375rem; }
+.issuer-card-empty { margin: 0; font-size: .875rem; opacity: .82; }
+
+/* pages */
+.issuer-page-head { background: var(--issuer-surface); border-bottom: 1px solid var(--issuer-border); padding: 1.25rem 0 1.75rem; }
+.issuer-page-head h1 { color: var(--issuer-brand); font-size: clamp(1.75rem, 3.5vw, 2.25rem); margin-top: .5rem; }
+.issuer-lead { margin: .5rem 0 0; max-width: 46rem; color: var(--issuer-muted); font-size: 1.0625rem; }
+.issuer-breadcrumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem; margin: 0; padding: 0; font-size: .875rem; }
+.issuer-breadcrumbs li + li::before { content: "/"; margin-right: .25rem; color: var(--issuer-muted); }
+.issuer-breadcrumbs a { color: var(--issuer-brand); }
+.issuer-page-body { padding-top: 2rem; padding-bottom: 4rem; }
+.issuer-delivery { margin: 0 0 1.25rem; }
+.issuer-offerings { display: grid; gap: 1rem; }
+.issuer-offering {
+  background: var(--issuer-surface); border: 1px solid var(--issuer-border); border-radius: var(--issuer-radius);
+  padding: 1.25rem 1.25rem 1.5rem;
+}
+.issuer-offering-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.issuer-offering h3 { color: var(--issuer-brand); font-size: 1.25rem; }
+.issuer-offering-summary { margin: .35rem 0 1rem; color: var(--issuer-muted); }
+.issuer-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: .75rem 1.5rem; margin: 0 0 1rem; }
+.issuer-fields dt { font-size: .8125rem; color: var(--issuer-muted); }
+.issuer-fields dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.issuer-actions { margin: 1.5rem 0; }
+.issuer-issue { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; }
+.issuer-failure { color: var(--issuer-danger); font-weight: 600; margin: .5rem 0 0; }
+.issuer-failure a { color: inherit; }
+.issuer-aside { margin-top: 2rem; padding: 1.25rem; border-left: 4px solid var(--issuer-brand); background: var(--issuer-surface); }
+.issuer-aside h2 { font-size: 1.25rem; color: var(--issuer-brand); }
+.issuer-aside p { margin: .35rem 0 .75rem; }
+
+/* badges and progress */
+.issuer-badge { display: inline-block; padding: .15rem .65rem; border-radius: 999px; font-size: .8125rem; font-weight: 700; border: 1px solid currentColor; white-space: nowrap; }
+.issuer-badge-ready { color: var(--issuer-muted); }
+.issuer-badge-pending, .issuer-badge-revoking { color: var(--issuer-brand); }
+.issuer-badge-issued { color: var(--issuer-success); }
+.issuer-badge-failed, .issuer-badge-expired, .issuer-badge-revoked { color: var(--issuer-danger); }
+.issuer-progress { margin-top: 1rem; padding: 1.25rem; border: 1px solid var(--issuer-border); border-radius: var(--issuer-radius); background: var(--issuer-surface); }
+.issuer-progress h2 { font-size: 1.5rem; color: var(--issuer-brand); }
+.issuer-meter { height: .6rem; background: var(--issuer-border); border-radius: 999px; overflow: hidden; margin: .75rem 0 1rem; }
+.issuer-meter span { display: block; height: 100%; background: var(--issuer-success); transition: width .4s ease; }
+.issuer-progress-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.issuer-progress-list li { display: flex; justify-content: space-between; gap: 1rem; align-items: center; }
+
+/* forms */
+.issuer-signin {
+  max-width: 34rem; background: var(--issuer-surface); border: 1px solid var(--issuer-border);
+  border-radius: var(--issuer-radius); padding: 1.5rem;
+}
+.issuer-signin h2 { color: var(--issuer-brand); font-size: 1.5rem; }
+.issuer-signin label { display: block; font-weight: 600; margin: 1rem 0 .35rem; }
+.issuer-signin input {
+  width: 100%; font: inherit; padding: .65rem .75rem; border: 1px solid var(--issuer-muted); border-radius: .375rem;
+  background: #fff; color: #111; margin-bottom: 1rem;
+}
+
+/* staff */
+.issuer-staff-bar { display: flex; gap: .75rem; justify-content: flex-end; margin-bottom: 1rem; }
+.issuer-table-wrap { overflow-x: auto; border: 1px solid var(--issuer-border); border-radius: var(--issuer-radius); background: var(--issuer-surface); }
+.issuer-table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
+.issuer-table th, .issuer-table td { text-align: left; padding: .75rem 1rem; border-bottom: 1px solid var(--issuer-border); vertical-align: top; }
+.issuer-table th { font-size: .8125rem; color: var(--issuer-muted); }
+
+/* footer */
+.issuer-footer { background: var(--issuer-footer); color: var(--issuer-footer-text); font-size: .875rem; padding-top: 2rem; }
+.issuer-footer a { color: inherit; }
+.issuer-footer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; padding-bottom: 1.5rem; }
+.issuer-footer-name { font-family: var(--issuer-heading-font); font-size: 1.25rem; font-weight: 700; margin: 0 0 .5rem; }
+.issuer-footer-heading { font-weight: 700; margin: 0 0 .35rem; }
+.issuer-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .25rem; }
+.issuer-footer-base { border-top: 1px solid rgba(255, 255, 255, .25); padding-top: 1rem; padding-bottom: 1.25rem; }
+.issuer-footer-base p { margin: 0; }
+
+@media (max-width: 720px) {
+  .issuer-wrap { padding: 0 1rem; }
+  .issuer-card-grid { grid-template-columns: 1fr; }
+  .issuer-footer-grid { grid-template-columns: 1fr; gap: 1rem; }
+  .issuer-hero { padding: 1.25rem 0; }
+  .issuer-hero-actions .issuer-pill { flex: 1 1 100%; }
+  .issuer-person { display: none; }
+  .issuer-table th:nth-child(4), .issuer-table td:nth-child(4) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .issuer-meter span { transition: none; }
+}
