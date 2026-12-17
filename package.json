@@ -1,0 +1,14 @@
+{
+  "name": "issuer-recipe",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": { "node": ">=24" },
+  "workspaces": ["packages/issuer", "app", "examples/embed"],
+  "scripts": {
+    "build": "npm run build --workspace @diddaemon/issuer && npm run build --workspace example-state-issuer && npm run build --workspace issuer-embed-example",
+    "test": "npm test --workspace @diddaemon/issuer",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "pack:issuer": "npm run build --workspace @diddaemon/issuer && mkdir -p ../dist && npm pack --workspace @diddaemon/issuer --pack-destination ../dist"
+  }
+}
