@@ -1,0 +1,24 @@
+{
+  "people": [
+    {
+      "id": "alex-rivera",
+      "email": "alex.rivera@example.test",
+      "displayName": "Alex Rivera",
+      "records": {
+        "resident": { "givenName": "Alex", "familyName": "Rivera", "dateOfBirth": "1990-05-12", "homeAddress.streetAddress": "12 Elm Street", "homeAddress.addressLocality": "Riverton", "homeAddress.postalCode": "00012" },
+        "library": { "memberName": "Alex Rivera", "cardNumber": "2900012345678", "branch": "Riverton Central", "expires": "2028-05-31" },
+        "parking": { "holderName": "Alex Rivera", "plateNumber": "EX 4821", "zone": "Zone B", "validUntil": "2027-12-31" }
+      }
+    },
+    {
+      "id": "sam-okafor",
+      "email": "sam.okafor@example.test",
+      "displayName": "Sam Okafor",
+      "records": {
+        "resident": { "givenName": "Sam", "familyName": "Okafor", "dateOfBirth": "1985-11-02", "homeAddress.streetAddress": "48 Harbor Road", "homeAddress.addressLocality": "Bayside", "homeAddress.postalCode": "00048" },
+        "library": { "memberName": "Sam Okafor", "cardNumber": "2900098765432", "branch": "Bayside", "expires": "2027-03-31" },
+        "parking": { "holderName": "Sam Okafor", "plateNumber": "EX 1177", "zone": "Zone A", "validUntil": "2027-06-30" }
+      }
+    }
+  ]
+}
