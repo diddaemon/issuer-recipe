@@ -1,7 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 48" role="img" aria-label="Example State">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Example State">
   <g fill="none" stroke="#1b4d3e" stroke-width="3" stroke-linejoin="round">
-    <path d="M8 40V18L24 6l16 12v22z"/>
-    <path d="M16 40V26h16v14"/>
+    <path d="M8 42V18L24 6l16 12v24z"/>
+    <path d="M17 42V28h14v14"/>
   </g>
-  <text x="52" y="33" font-family="Georgia, serif" font-size="24" font-weight="700" fill="#1b4d3e">Example State</text>
 </svg>

@@ -34,7 +34,7 @@
 /* header */
 .issuer-header { background: var(--issuer-surface); border-bottom: 1px solid var(--issuer-border); }
 .issuer-header-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.25rem; }
-.issuer-brand { display: inline-flex; align-items: center; color: var(--issuer-brand); text-decoration: none; }
+.issuer-brand { display: inline-flex; align-items: center; gap: .6rem; color: var(--issuer-brand); text-decoration: none; }
 .issuer-logo { height: 2.75rem; width: auto; display: block; }
 .issuer-brand-name { font-family: var(--issuer-heading-font); font-size: 1.75rem; font-weight: 700; }
 .issuer-account { display: flex; align-items: center; gap: .75rem; }
@@ -103,7 +103,7 @@
 .issuer-offering-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
 .issuer-offering h3 { color: var(--issuer-brand); font-size: 1.25rem; }
 .issuer-offering-summary { margin: .35rem 0 1rem; color: var(--issuer-muted); }
-.issuer-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: .75rem 1.5rem; margin: 0 0 1rem; }
+.issuer-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .75rem 1.5rem; margin: 0 0 1rem; }
 .issuer-fields dt { font-size: .8125rem; color: var(--issuer-muted); }
 .issuer-fields dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .issuer-actions { margin: 1.5rem 0; }
@@ -153,7 +153,7 @@
 .issuer-footer-name { font-family: var(--issuer-heading-font); font-size: 1.25rem; font-weight: 700; margin: 0 0 .5rem; }
 .issuer-footer-heading { font-weight: 700; margin: 0 0 .35rem; }
 .issuer-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .25rem; }
-.issuer-footer-base { border-top: 1px solid rgba(255, 255, 255, .25); padding-top: 1rem; padding-bottom: 1.25rem; }
+.issuer-footer .issuer-footer-base { border-top: 1px solid rgba(255, 255, 255, .25); padding-top: 1rem; padding-bottom: 1.25rem; }
 .issuer-footer-base p { margin: 0; }
 
 @media (max-width: 720px) {

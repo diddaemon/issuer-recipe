@@ -57,6 +57,7 @@ export interface AssetRef {
 export interface Brand {
   name: string;
   tagline?: string;
+  /** A mark shown beside the brand's name, which is set as text. */
   logo?: AssetRef;
   hero?: AssetRef;
   /** The strip above the header, on every page. Say plainly what this site is. */

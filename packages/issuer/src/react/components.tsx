@@ -22,16 +22,17 @@ export function Link({ to, children, className, ...rest }: { to: string; childre
   );
 }
 
-/** Moves focus to the page's heading when the page changes, for keyboard and screen reader users. */
+/** Pages shown since load; the first keeps the browser's own focus. */
+let pagesShown = 0;
+
+/**
+ * Moves focus to the page's heading when a page appears after navigation, for keyboard and
+ * screen reader users. The page loaded first keeps the browser's focus.
+ */
 function usePageFocus(key: string) {
   const ref = useRef<HTMLHeadingElement>(null);
-  const first = useRef(true);
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    ref.current?.focus();
+    if (pagesShown++ > 0) ref.current?.focus();
   }, [key]);
   return ref;
 }
@@ -56,14 +57,17 @@ export function Header() {
     <header className="issuer-header">
       <div className="issuer-wrap issuer-header-row">
         <Link to="/" className="issuer-brand">
-          {brand.logo ? <img src={brand.logo.src} alt={brand.logo.alt || brand.name} className="issuer-logo" /> : <span className="issuer-brand-name">{brand.name}</span>}
+          {brand.logo ? <img src={brand.logo.src} alt="" className="issuer-logo" /> : null}
+          <span className="issuer-brand-name">{brand.name}</span>
         </Link>
         <div className="issuer-account">
           {session?.person ? (
             <>
-              <span className="issuer-person" aria-label={`Signed in as ${session.person.displayName}`}>{session.person.displayName}</span>
+              <span className="issuer-person">{session.person.displayName}</span>
               <button type="button" className="issuer-pill issuer-pill-dark" onClick={() => void signOut()}>Sign out</button>
             </>
+          ) : definition.sets[0] ? (
+            <Link to={`/get/${definition.sets[0].id}`} className="issuer-pill issuer-pill-dark">Sign in</Link>
           ) : null}
         </div>
       </div>
@@ -121,13 +125,14 @@ export function IssuerLayout({ children }: { children: ReactNode }) {
 
 export function Hero({ title, children }: { title: string; children?: ReactNode }) {
   const { definition } = useIssuer();
+  const ref = usePageFocus("portal");
   const hero = definition?.brand.hero;
   return (
     <section className="issuer-hero" style={hero ? { backgroundImage: `url("${hero.src}")` } : undefined}>
       {hero?.alt ? <span className="issuer-visually-hidden">{hero.alt}</span> : null}
       <div className="issuer-wrap">
         <div className="issuer-hero-panel">
-          <h1>{title}</h1>
+          <h1 ref={ref} tabIndex={-1}>{title}</h1>
           {definition?.brand.tagline ? <p>{definition.brand.tagline}</p> : null}
           {children ? <div className="issuer-hero-actions">{children}</div> : null}
         </div>
@@ -280,7 +285,9 @@ export function IssueButton({ request, label }: { request: string; label?: strin
     ? "Sending…"
     : retrying
       ? "Try again"
-      : label ?? (total > 1 ? `Issue all ${WORDS[total] ?? total}` : "Send to my wallet");
+      : !due.length
+        ? total > 1 ? "All sent to your wallet" : "Sent to your wallet"
+        : label ?? (total > 1 ? `Issue all ${WORDS[total] ?? total}` : "Send to my wallet");
   return (
     <div className="issuer-issue">
       <button type="button" className="issuer-pill issuer-pill-primary issuer-pill-large" disabled={issuing || (!due.length && !retrying)} onClick={() => void issue()}>
@@ -537,9 +544,10 @@ export function StaffConsole() {
 // ---------------- routes ----------------
 
 export function NotFound() {
+  const ref = usePageFocus("not-found");
   return (
     <div className="issuer-wrap issuer-page-body">
-      <h1>Page not found</h1>
+      <h1 ref={ref} tabIndex={-1}>Page not found</h1>
       <p><Link to="/" className="issuer-text-link">Back to Explore<Arrow /></Link></p>
     </div>
   );
@@ -561,7 +569,7 @@ export function IssuerRoutes({ portalTitle }: { portalTitle?: string }) {
   if (!definition) return <div className="issuer-loading" role="status">Loading…</div>;
   const [, first, second] = path.split("/");
   let page: ReactNode;
-  if (path === "/") page = <Portal />;
+  if (path === "/") page = <Portal title={portalTitle} />;
   else if (first === "get" && second) {
     const set = definition.sets.find((item) => item.id === second);
     page = set ? <SetPage set={set} /> : <NotFound />;
