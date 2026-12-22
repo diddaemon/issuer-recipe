@@ -8,6 +8,7 @@
   "scripts": {
     "build": "npm run build --workspace @diddaemon/issuer && npm run build --workspace example-state-issuer && npm run build --workspace issuer-embed-example",
     "test": "npm test --workspace @diddaemon/issuer",
+    "test:browser": "npm run build && npm run test:browser --workspace example-state-issuer",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "pack:issuer": "npm run build --workspace @diddaemon/issuer && mkdir -p ../dist && npm pack --workspace @diddaemon/issuer --pack-destination ../dist"
   }
