@@ -29,7 +29,47 @@ html, body { margin: 0; }
 .issuer-muted { color: var(--issuer-muted); }
 .issuer-strong { font-weight: 600; }
 .issuer-nowrap { white-space: nowrap; }
-.issuer-loading { padding: 4rem 1.5rem; text-align: center; color: var(--issuer-muted); }
+
+/*
+ * Loading. Placeholders take the room of what replaces them, so nothing moves when it arrives.
+ * The colors fall back to neutral ones: the first placeholder shows before the theme has loaded.
+ */
+.issuer-spinner {
+  display: inline-block; flex: none; width: 1em; height: 1em; vertical-align: -.125em;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation: issuer-spin .8s linear infinite;
+}
+@keyframes issuer-spin { to { transform: rotate(360deg); } }
+.issuer-skeleton {
+  display: inline-block; width: 100%; height: 1em; vertical-align: middle; border-radius: .25rem;
+  background: var(--issuer-border, #d9d9d4); animation: issuer-pulse 1.4s ease-in-out infinite;
+}
+@keyframes issuer-pulse { 50% { opacity: .45; } }
+/* A badge's own height: its line, its padding and its border. */
+.issuer-skeleton-badge { width: 6.5rem; height: calc(.8125rem * 1.5 + .3rem + 2px); border-radius: 999px; }
+.issuer-skeleton-pill { width: 6.5rem; height: 2.25rem; border-radius: 999px; }
+.issuer-skeleton-button { width: 13rem; height: 3rem; border-radius: 999px; }
+.issuer-slow { display: flex; align-items: center; gap: .5rem; margin: 1rem 0 0; color: var(--issuer-muted, #5b5b57); }
+/* A button's two labels share one cell, so it is as wide as the wider and never changes size. */
+.issuer-swap { display: inline-grid; }
+.issuer-swap-item { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; }
+.issuer-swap-item[data-shown="false"] { visibility: hidden; }
+.issuer-swap-item[data-shown="false"] .issuer-spinner { animation: none; }
+.issuer-status-line p { margin: 0; }
+.issuer-status-reserved { min-height: 1.5rem; }
+.issuer-stale { margin: 0 0 1rem; color: var(--issuer-danger); font-weight: 600; }
+.issuer-stale:empty { margin: 0; }
+.issuer-load-error { display: flex; flex-direction: column; align-items: flex-start; gap: .75rem; padding: 1.25rem 0; }
+.issuer-load-error p { margin: 0; }
+/* Regions that take focus only so that it is not lost show no ring of their own. */
+.issuer-root .issuer-boundary:focus, .issuer-root .issuer-page-body:focus,
+.issuer-root .issuer-account:focus, .issuer-root .issuer-row-actions:focus { outline: none; }
+.issuer-shell-skeleton { background: var(--issuer-page, #f5f5f2); font-family: var(--issuer-font, system-ui, sans-serif); }
+.issuer-shell-notice { height: 1.82rem; background: var(--issuer-border, #d9d9d4); }
+.issuer-shell-header { display: flex; align-items: center; min-height: 4.25rem; background: var(--issuer-surface, #fff); border-bottom: 1px solid var(--issuer-border, #d9d9d4); }
+.issuer-shell-subnav { height: 2.5rem; border-bottom: 1px solid var(--issuer-border, #d9d9d4); }
+.issuer-shell-body { display: grid; gap: 1rem; padding-top: 2.25rem; padding-bottom: 2.25rem; }
+.issuer-shell-region > .issuer-slow { justify-content: center; margin: 0; padding: 0 1.5rem 2rem; }
 
 /* notice strip */
 .issuer-notice { background: var(--issuer-footer); color: var(--issuer-footer-text); font-size: .8125rem; padding: .3rem 0; }
@@ -54,11 +94,11 @@ html, body { margin: 0; }
   min-height: 2.25rem; padding: 0 1.5rem; border-radius: 999px; border: 2px solid transparent;
   font: inherit; font-weight: 600; font-size: .9375rem; text-decoration: none; cursor: pointer; white-space: nowrap;
 }
-.issuer-pill:disabled { opacity: .55; cursor: not-allowed; }
+.issuer-pill:disabled, .issuer-pill[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
 .issuer-pill-primary { background: var(--issuer-brand); color: var(--issuer-brand-text); border-color: var(--issuer-brand-text); }
-.issuer-pill-primary:not(:disabled):hover { filter: brightness(1.25); }
+.issuer-pill-primary:not(:disabled, [aria-disabled="true"]):hover { filter: brightness(1.25); }
 .issuer-pill-light { background: var(--issuer-surface); color: var(--issuer-brand); border-color: var(--issuer-brand); }
-.issuer-pill-light:not(:disabled):hover { background: var(--issuer-page); }
+.issuer-pill-light:not(:disabled, [aria-disabled="true"]):hover { background: var(--issuer-page); }
 .issuer-pill-dark { background: var(--issuer-footer); color: var(--issuer-footer-text); border-color: var(--issuer-footer); }
 .issuer-pill-danger { background: var(--issuer-surface); color: var(--issuer-danger); border-color: var(--issuer-danger); }
 .issuer-pill-large { min-height: 3rem; padding: 0 2rem; font-size: 1.0625rem; }
@@ -123,7 +163,7 @@ html, body { margin: 0; }
 .issuer-aside p { margin: .35rem 0 .75rem; }
 
 /* badges and progress */
-.issuer-badge { display: inline-block; padding: .15rem .65rem; border-radius: 999px; font-size: .8125rem; font-weight: 700; border: 1px solid currentColor; white-space: nowrap; }
+.issuer-badge { display: inline-flex; align-items: center; gap: .4rem; padding: .15rem .65rem; border-radius: 999px; font-size: .8125rem; font-weight: 700; border: 1px solid currentColor; white-space: nowrap; }
 .issuer-badge-ready { color: var(--issuer-muted); }
 .issuer-badge-pending, .issuer-badge-revoking { color: var(--issuer-brand); }
 .issuer-badge-issued { color: var(--issuer-success); }
@@ -132,8 +172,10 @@ html, body { margin: 0; }
 .issuer-progress h2 { font-size: 1.5rem; color: var(--issuer-brand); }
 .issuer-meter { height: .6rem; background: var(--issuer-border); border-radius: 999px; overflow: hidden; margin: .75rem 0 1rem; }
 .issuer-meter span { display: block; height: 100%; background: var(--issuer-success); transition: width .4s ease; }
-.issuer-progress-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
-.issuer-progress-list li { display: flex; justify-content: space-between; gap: 1rem; align-items: center; }
+.issuer-progress-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .5rem 1rem; }
+.issuer-progress-list li { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: center; }
+.issuer-progress-list .issuer-badge { justify-self: end; }
+.issuer-progress-step { font-size: .9375rem; }
 
 /* forms */
 .issuer-signin {
@@ -142,6 +184,7 @@ html, body { margin: 0; }
 }
 .issuer-signin h2 { color: var(--issuer-brand); font-size: 1.5rem; }
 .issuer-signin label { display: block; font-weight: 600; margin: 1rem 0 .35rem; }
+.issuer-signin .issuer-status-line { margin-top: .5rem; }
 .issuer-signin input {
   width: 100%; font: inherit; padding: .65rem .75rem; border: 1px solid var(--issuer-muted); border-radius: .375rem;
   background: #fff; color: #111; margin-bottom: 1rem;
@@ -172,8 +215,14 @@ html, body { margin: 0; }
   .issuer-hero { padding: 1.25rem 0; }
   .issuer-hero-actions .issuer-pill { flex: 1 1 100%; }
   .issuer-person { display: none; }
+  /* The account button reserves room for its longer pending label; give some back. */
+  .issuer-account .issuer-pill { padding: 0 1rem; }
   .issuer-table th:nth-child(4), .issuer-table td:nth-child(4) { display: none; }
+  /* The step takes its own line under the name, kept even when empty so rows do not change height. */
+  .issuer-progress-list { grid-template-columns: minmax(0, 1fr) auto; row-gap: .25rem; }
+  .issuer-progress-step { grid-row: 2; grid-column: 1 / -1; min-height: 1.5em; }
 }
 @media (prefers-reduced-motion: reduce) {
   .issuer-meter span { transition: none; }
+  .issuer-spinner, .issuer-skeleton { animation: none; }
 }

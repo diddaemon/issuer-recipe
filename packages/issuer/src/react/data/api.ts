@@ -1,4 +1,4 @@
-import type { ApiError } from "../core/api.ts";
+import type { ApiError } from "../../core/api.ts";
 
 /** A refused API call, with the server's stable code. */
 export class ApiFailure extends Error {
@@ -44,4 +44,10 @@ export function idempotencyKey(): string {
   const bytes = new Uint8Array(16);
   crypto.getRandomValues(bytes);
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/** Any thrown value as an {@link ApiFailure}, so every layer above handles one kind of error. */
+export function asFailure(thrown: unknown): ApiFailure {
+  if (thrown instanceof ApiFailure) return thrown;
+  return new ApiFailure(0, "unavailable", "Something went wrong. Try again.");
 }

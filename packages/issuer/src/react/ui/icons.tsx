@@ -1,4 +1,4 @@
-import type { IconName } from "../core/definition.ts";
+import type { IconName } from "../../core/definition.ts";
 
 const PATHS: Record<IconName, string> = {
   "id-card": "M3 6h18v12H3z M7 10a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M6 16c.6-1.8 2-2.6 3-2.6s2.4.8 3 2.6 M14 10h4 M14 13h4",
