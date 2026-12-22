@@ -94,7 +94,7 @@ optionally `WALLET_URL`. Secrets are read from files and never logged.
 npm test            # definition validation, batch runner against a fake diddaemon, HTTP auth, browser boundary
 npm run test:browser # builds, then the loading states of the stock app in Chromium (npx playwright install chromium once)
 npm run typecheck
-npm run pack:issuer # writes ../dist/diddaemon-issuer-0.1.0.tgz
+npm run pack:issuer # writes ../dist/diddaemon-issuer-0.2.0.tgz
 ```
 
 ## License
