@@ -18,7 +18,8 @@
   ],
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "exports": {
     "./core": {
@@ -57,7 +58,7 @@
     }
   },
   "devDependencies": {
-    "@diddaemon/client": "file:../../../dist/diddaemon-client-0.5.0.tgz",
+    "@diddaemon/client": "0.5.0",
     "@types/node": "24.10.1",
     "@types/react": "19.2.18",
     "react": "19.2.8",
