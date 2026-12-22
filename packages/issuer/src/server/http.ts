@@ -145,6 +145,7 @@ export function createHandler(options: HandlerOptions) {
     batch: row.batchId,
     offering: row.offering,
     state: row.state,
+    step: runner.stepOf(row),
     failure: row.failure,
     reason: row.reason,
     said: row.said,

@@ -1,6 +1,6 @@
 import { call, createQueue, createSignal, resource, sleep, spawn, type Operation } from "effection";
 import { attributesFrom, type IssuerDefinition } from "../core/index.ts";
-import type { FailureCode } from "../core/batch.ts";
+import type { FailureCode, IssuanceStep } from "../core/batch.ts";
 import { asDiddaemonError, type IssuerConnection, type RemoteCredential } from "./diddaemon.ts";
 import type { IssuanceRow, IssuanceStore, RecordSource } from "./store.ts";
 
@@ -32,6 +32,8 @@ export interface Runner {
    * The returned operation ends when each has been submitted or has failed.
    */
   enqueue(ids: string[]): Operation<void>;
+  /** Where a pending issuance stands; null in every other state. */
+  stepOf(row: IssuanceRow): IssuanceStep | null;
   /** Ask diddaemon to revoke an issued credential; the poller sees it finish. */
   revoke(id: string): Operation<void>;
   /** One list read, applied to every open issuance. */
@@ -107,6 +109,14 @@ export function useRunner(options: RunnerOptions): Operation<Runner> {
     const wake = createQueue<void, never>();
     const drained = createSignal<void, never>();
     let waiting = 0;
+    /** What a submit worker is doing for an issuance right now. Anything else comes from its row. */
+    const inFlight = new Map<string, "finding_wallet" | "submitting">();
+
+    function stepOf(row: IssuanceRow): IssuanceStep | null {
+      if (row.state !== "pending") return null;
+      if (row.submitted) return "delivering";
+      return inFlight.get(row.id) ?? "queued";
+    }
 
     const fail = (row: IssuanceRow, failure: FailureCode, reason: string) =>
       store.updateIssuance(row.id, { state: failure === "expired" ? "expired" : "failed", failure, reason }, now());
@@ -119,7 +129,9 @@ export function useRunner(options: RunnerOptions): Operation<Runner> {
       const record = person?.records[row.offering];
       if (!person || !offering || !record) return fail(row, "rejected", "The record for this credential is missing.");
       try {
+        inFlight.set(id, "finding_wallet");
         const wallet = yield* connection.discover({ email: person.email, tenant: options.holderTenant });
+        inFlight.set(id, "submitting");
         yield* connection.issue({
           schema: offering.schema,
           recipient: { oobi: wallet.oobi },
@@ -136,6 +148,8 @@ export function useRunner(options: RunnerOptions): Operation<Runner> {
         if (error.status === 409 || error.status === 401 || error.status === 403)
           return fail(row, "failed", "The issuer's account cannot issue right now.");
         return fail(row, "unavailable", "The identity service could not be reached. Try again.");
+      } finally {
+        inFlight.delete(id);
       }
       store.updateIssuance(id, { submitted: true }, now());
       wake.add();
@@ -239,6 +253,7 @@ export function useRunner(options: RunnerOptions): Operation<Runner> {
 
     yield* provide({
       hasRoom: (count) => waiting + count <= capacity,
+      stepOf,
       enqueue(ids) {
         if (waiting + ids.length > capacity) throw new BusyError();
         return add(ids);
