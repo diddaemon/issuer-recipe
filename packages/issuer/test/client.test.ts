@@ -9,7 +9,7 @@ import { useIssuer } from "./harness.ts";
 
 const ANA_OOBI = "http://wallets.test/oobi/EAna/agent";
 
-interface Op { operation_id: string; state: string; reason: string | null; credential: Record<string, unknown>; issued_at: string; revocation: string | null }
+interface Op { operation_id: string; state: string; reason: string | null; step: string | null; expired_phase: string | null; credential: Record<string, unknown>; issued_at: string; revocation: string | null }
 
 /**
  * diddaemon's issuer routes over HTTP, without signature checks: enough to drive the real
@@ -42,7 +42,7 @@ function* useHttpFake(): Operation<{ origin: string; ops: Map<string, Op>; signe
       if ((body.recipient as { oobi?: string }).oobi !== ANA_OOBI) return reply(400, { code: "bad_request", message: "Name the recipient by OOBI" });
       const id = String(body.operation_id);
       const op = ops.get(id) ?? {
-        operation_id: id, state: "pending", reason: null, revocation: null, issued_at: new Date().toISOString(),
+        operation_id: id, state: "pending", reason: null, step: null, expired_phase: null, revocation: null, issued_at: new Date().toISOString(),
         credential: { schema: body.schema, holder: "EHolder", attributes: body.attributes, said: null, registry: null },
       };
       ops.set(id, op);
@@ -83,6 +83,7 @@ test("the real diddaemon client issues, lists and revokes through the recipe", (
     assert.equal(fake.ops.size, 3);
     for (const op of fake.ops.values()) {
       op.state = "issued";
+      op.step = "shared";
       op.credential.said = `ESaid${op.operation_id.replaceAll("-", "").slice(0, 39)}`;
     }
     yield* ctx.issuer.runner.poll();
@@ -101,6 +102,19 @@ test("the real diddaemon client issues, lists and revokes through the recipe", (
     yield* ben.call("POST", "/api/batches", { request: "permit", idempotencyKey: "real-0002" });
     yield* ctx.issuer.runner.idle();
     assert.equal((yield* ben.call<MeView>("GET", "/api/me")).body.latest.permit!.failure, "no_wallet");
+  }));
+
+test("the phase an offer expired in reaches the resident through the real client", () =>
+  run(function* () {
+    const fake = yield* useHttpFake();
+    const ctx = yield* useIssuer({ connection: yield* connectDiddaemon(login(fake.origin)) });
+    const ana = yield* ctx.resident();
+    yield* ana.call("POST", "/api/batches", { request: "permit", idempotencyKey: "real-0004" });
+    yield* ctx.issuer.runner.idle();
+    for (const op of fake.ops.values()) Object.assign(op, { state: "failed", step: "expired", expired_phase: "registry_update", reason: "Issuance expired" });
+    yield* ctx.issuer.runner.poll();
+    const { permit } = (yield* ana.call<MeView>("GET", "/api/me")).body.latest;
+    assert.deepEqual([permit!.state, permit!.reason], ["expired", "The wallet accepted the offer, but it expired before the issuer finished issuing."]);
   }));
 
 test("an unreachable diddaemon is a typed error at sign-in", () =>

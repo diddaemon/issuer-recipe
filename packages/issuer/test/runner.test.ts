@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { run, spawn } from "effection";
 import type { BatchView, MeView } from "../src/core/index.ts";
-import { DiddaemonError } from "../src/server/diddaemon.ts";
+import type { ExpiredWait, IssuerCredential } from "@diddaemon/client/issuer";
+import { DiddaemonError, remoteCredential } from "../src/server/diddaemon.ts";
 import { definition, FakeDiddaemon, store, walletOobi } from "./fixtures.ts";
 import { useIssuer, withIssuer } from "./harness.ts";
 
@@ -83,11 +84,40 @@ test("no wallet for the email fails with its own code; an expired offer reads ex
     yield* issuer.runner.idle();
     assert.equal((yield* ben.call<MeView>("GET", "/api/me")).body.latest.permit!.failure, "no_wallet");
     assert.equal(fake.issueCalls.length, 3, "nothing is issued without an OOBI");
-    fake.expire(made.body.issuances.find((item) => item.offering === "license")!.id);
+    fake.expire(made.body.issuances.find((item) => item.offering === "license")!.id, "holder_key_exchange");
     yield* issuer.runner.poll();
     const me = yield* ana.call<MeView>("GET", "/api/me");
     assert.equal(me.body.latest.license!.state, "expired");
     assert.equal(me.body.latest.residence!.state, "pending");
+  }));
+
+test("an expired offer says whose side was late", () =>
+  withIssuer(function* ({ issuer, fake, resident }) {
+    const ana = yield* resident();
+    const reasonAfter = function* (phase: ExpiredWait, key: string) {
+      const made = yield* ana.call<BatchView>("POST", "/api/batches", { request: "permit", idempotencyKey: key });
+      yield* issuer.runner.idle();
+      fake.expire(made.body.issuances[0]!.id, phase);
+      yield* issuer.runner.poll();
+      const { permit } = (yield* ana.call<MeView>("GET", "/api/me")).body.latest;
+      assert.deepEqual([permit!.state, permit!.failure], ["expired", "expired"]);
+      return permit!.reason;
+    };
+    assert.equal(yield* reasonAfter("holder_consent", "expire-0001"), "The offer expired before the wallet answered it.");
+    assert.equal(yield* reasonAfter("holder_key_exchange", "expire-0002"), "The offer expired before the wallet accepted it.");
+    assert.equal(yield* reasonAfter("group_approval", "expire-0003"), "The offer expired before the issuer's approvers signed it.");
+    assert.equal(yield* reasonAfter("registry_update", "expire-0004"), "The wallet accepted the offer, but it expired before the issuer finished issuing.");
+  }));
+
+test("a failure that is not an expiry keeps diddaemon's reason, whatever words it uses", () =>
+  withIssuer(function* ({ issuer, fake, resident }) {
+    const ana = yield* resident();
+    const made = yield* ana.call<BatchView>("POST", "/api/batches", { request: "permit", idempotencyKey: "expire-0005" });
+    yield* issuer.runner.idle();
+    fake.fail(made.body.issuances[0]!.id, "The holder's certificate expired");
+    yield* issuer.runner.poll();
+    const { permit } = (yield* ana.call<MeView>("GET", "/api/me")).body.latest;
+    assert.deepEqual([permit!.state, permit!.failure, permit!.reason], ["failed", "failed", "The holder's certificate expired"]);
   }));
 
 test("a restart resubmits accepted work under the same operation ids and keeps polling the rest", async () => {
@@ -224,12 +254,10 @@ test("a pending issuance reports its step from the queue to diddaemon's operatio
     { runner: { workers: 1 } },
   ));
 
-test("the client's listed credentials map to the runner's view", async () => {
-  const { remoteCredential } = await import("../src/server/diddaemon.ts");
-  const row = {
-    operationId: "6f1c2b9e-1111-4c1e-9a55-0d3c2f1e7a10", state: "issued", reason: null, schema: "Eschema", holder: "Eholder",
+test("the client's listed credentials map to the runner's view", () => {
+  const row: IssuerCredential = {
+    operationId: "6f1c2b9e-1111-4c1e-9a55-0d3c2f1e7a10", state: "issued", reason: null, expiredPhase: null, schema: "Eschema", holder: "Eholder",
     attributes: {}, said: "Ecredential", registry: "Eregistry", revocation: null, issuedAt: "2026-12-16T00:00:00Z",
   };
-  assert.deepEqual(remoteCredential(row), { operationId: row.operationId, state: "issued", reason: null, said: "Ecredential" });
-  assert.equal(remoteCredential({ ...row, state: "unknown" }), null);
+  assert.deepEqual(remoteCredential(row), { operationId: row.operationId, state: "issued", reason: null, expiredPhase: null, said: "Ecredential" });
 });

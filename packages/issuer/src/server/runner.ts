@@ -1,11 +1,17 @@
 import { call, createQueue, createSignal, resource, sleep, spawn, type Operation } from "effection";
+import type { ExpiredWait } from "@diddaemon/client/issuer";
 import { attributesFrom, type IssuerDefinition } from "../core/index.ts";
 import type { FailureCode, IssuanceStep } from "../core/batch.ts";
 import { asDiddaemonError, type IssuerConnection, type RemoteCredential } from "./diddaemon.ts";
 import type { IssuanceRow, IssuanceStore, RecordSource } from "./store.ts";
 
-/** keri-ts's reasons for an offer the holder did not accept before its deadline. */
-const EXPIRED = /^(Issuance|Request) expired:|exchange deadline|expired/i;
+/** Why an offer ran out of time, for people: whose side it still waited for. */
+const EXPIRED_REASON: Record<ExpiredWait, string> = {
+  holder_consent: "The offer expired before the wallet answered it.",
+  holder_key_exchange: "The offer expired before the wallet accepted it.",
+  group_approval: "The offer expired before the issuer's approvers signed it.",
+  registry_update: "The wallet accepted the offer, but it expired before the issuer finished issuing.",
+};
 
 export interface RunnerOptions {
   definition: IssuerDefinition;
@@ -174,9 +180,8 @@ export function useRunner(options: RunnerOptions): Operation<Runner> {
             store.updateIssuance(row.id, { state: "issued" }, at);
             return;
           }
-          const reason = remote.reason ?? "The issuer's operation failed.";
-          const expired = EXPIRED.test(reason);
-          return fail(row, expired ? "expired" : "failed", expired ? "The offer expired before the wallet accepted it." : reason);
+          if (remote.expiredPhase) return fail(row, "expired", EXPIRED_REASON[remote.expiredPhase]);
+          return fail(row, "failed", remote.reason ?? "The issuer's operation failed.");
         }
       }
     }

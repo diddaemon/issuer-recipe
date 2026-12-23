@@ -1,3 +1,4 @@
+import type { ExpiredWait, IssuerCredential } from "@diddaemon/client/issuer";
 import type { Operation } from "effection";
 
 /** Who a credential goes to: any identifier by its OOBI, or by an AID the organization's agent has resolved. */
@@ -6,8 +7,10 @@ export type Recipient = { oobi: string } | { aid: string };
 /** One of the issuer's operations as diddaemon reports it. */
 export interface RemoteCredential {
   operationId: string;
-  state: "pending" | "issued" | "failed" | "revoking" | "revoked";
+  state: IssuerCredential["state"];
   reason: string | null;
+  /** What a failed issuance still waited for when its offer expired; null when it did not expire. */
+  expiredPhase: ExpiredWait | null;
   said: string | null;
 }
 
@@ -56,14 +59,11 @@ export function asDiddaemonError(error: unknown): DiddaemonError {
   return new DiddaemonError(0, "unreachable", "diddaemon could not be reached");
 }
 
-const STATES = new Set<RemoteCredential["state"]>(["pending", "issued", "failed", "revoking", "revoked"]);
-const text = (value: unknown) => (typeof value === "string" && value.length > 0 ? value : null);
-
-/** One row of `GET /v1/issuer/credentials` as the recipe reads it. */
-export function remoteCredential(row: Record<string, unknown>): RemoteCredential | null {
-  const operationId = text(row.operation_id) ?? text(row.operationId);
-  const state = text(row.state) as RemoteCredential["state"] | null;
-  if (!operationId || !state || !STATES.has(state)) return null;
-  const credential = row.credential as Record<string, unknown> | null | undefined;
-  return { operationId, state, reason: text(row.reason), said: text(row.said) ?? text(credential?.said) };
-}
+/** The part of a credential listed by diddaemon's client that the runner reads. */
+export const remoteCredential = ({ operationId, state, reason, expiredPhase, said }: IssuerCredential): RemoteCredential => ({
+  operationId,
+  state,
+  reason,
+  expiredPhase,
+  said,
+});

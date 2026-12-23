@@ -1,3 +1,4 @@
+import type { ExpiredWait } from "@diddaemon/client/issuer";
 import { createQueue, type Operation } from "effection";
 import { saidOf, type IssuerDefinition } from "../src/core/index.ts";
 import { DiddaemonError, type IssuerConnection, type RemoteCredential } from "../src/server/diddaemon.ts";
@@ -94,6 +95,7 @@ export function store(path = ":memory:") {
 interface FakeOp {
   state: RemoteCredential["state"];
   reason: string | null;
+  expiredPhase: RemoteCredential["expiredPhase"];
   said: string | null;
   schema: string;
   recipient: unknown;
@@ -140,14 +142,14 @@ export class FakeDiddaemon implements IssuerConnection {
     // The same operation id again is the same issuance.
     if (this.ops.has(input.operationId)) return;
     this.ops.set(input.operationId, {
-      state: "pending", reason: null, said: null, schema: input.schema, recipient: input.recipient, attributes: input.attributes,
+      state: "pending", reason: null, expiredPhase: null, said: null, schema: input.schema, recipient: input.recipient, attributes: input.attributes,
     });
   }
 
   *list(): Operation<RemoteCredential[]> {
     this.listCalls++;
     if (this.down) throw new DiddaemonError(0, "unreachable");
-    return [...this.ops].map(([operationId, op]) => ({ operationId, state: op.state, reason: op.reason, said: op.said }));
+    return [...this.ops].map(([operationId, op]) => ({ operationId, state: op.state, reason: op.reason, expiredPhase: op.expiredPhase, said: op.said }));
   }
 
   *revoke(operationId: string): Operation<void> {
@@ -168,10 +170,15 @@ export class FakeDiddaemon implements IssuerConnection {
   acceptAll() {
     for (const [id, op] of this.ops) if (op.state === "pending") this.accept(id);
   }
-  expire(operationId: string) {
+  /** The offer ran out of time while it still waited for `phase`. */
+  expire(operationId: string, phase: ExpiredWait) {
+    this.fail(operationId, "Issuance expired: the Grant's exchange deadline passed");
+    this.ops.get(operationId)!.expiredPhase = phase;
+  }
+  fail(operationId: string, reason: string) {
     const op = this.ops.get(operationId)!;
     op.state = "failed";
-    op.reason = "Issuance expired: the exchange deadline passed";
+    op.reason = reason;
   }
   finishRevocations() {
     for (const op of this.ops.values()) if (op.state === "revoking") op.state = "revoked";

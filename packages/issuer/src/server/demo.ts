@@ -29,7 +29,7 @@ export function useDemoConnection(options: { acceptAfterMs?: number } = {}): Ope
       },
       *issue(input) {
         if (ops.has(input.operationId)) return;
-        const op: RemoteCredential = { operationId: input.operationId, state: "pending", reason: null, said: null };
+        const op: RemoteCredential = { operationId: input.operationId, state: "pending", reason: null, expiredPhase: null, said: null };
         ops.set(input.operationId, op);
         later(acceptAfterMs, () => {
           op.state = "issued";

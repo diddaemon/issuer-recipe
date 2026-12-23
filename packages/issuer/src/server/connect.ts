@@ -1,6 +1,6 @@
 import type { Operation } from "effection";
-import { createIssuerClient, type IssuerCredential } from "@diddaemon/client/issuer";
-import { asDiddaemonError, remoteCredential, type IssuerConnection, type RemoteCredential } from "./diddaemon.ts";
+import { createIssuerClient } from "@diddaemon/client/issuer";
+import { asDiddaemonError, remoteCredential, type IssuerConnection } from "./diddaemon.ts";
 
 /** The organization's diddaemon login. The password is used to sign in and not kept. */
 export interface DiddaemonLogin {
@@ -22,10 +22,7 @@ export function* connectDiddaemon(login: DiddaemonLogin): Operation<IssuerConnec
       yield* guarded(() => client.issue(input));
     },
     *list() {
-      const rows: IssuerCredential[] = yield* guarded(() => client.list());
-      return rows
-        .map((row) => remoteCredential(row as unknown as Record<string, unknown>))
-        .filter((row): row is RemoteCredential => row !== null);
+      return (yield* guarded(() => client.list())).map(remoteCredential);
     },
     *revoke(operationId) {
       yield* guarded(() => client.revoke(operationId));
