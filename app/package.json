@@ -14,7 +14,8 @@
     "test:browser": "playwright test"
   },
   "dependencies": {
-    "@diddaemon/issuer": "*",
+    "@diddaemon/client": "0.6.0",
+    "@diddaemon/issuer": "0.2.0",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   },
