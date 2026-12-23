@@ -10,7 +10,8 @@
     "start": "node server.ts"
   },
   "dependencies": {
-    "@diddaemon/issuer": "*",
+    "@diddaemon/client": "0.6.0",
+    "@diddaemon/issuer": "0.2.0",
     "@hono/node-server": "2.1.13",
     "effection": "3.6.0",
     "hono": "5.0.5",

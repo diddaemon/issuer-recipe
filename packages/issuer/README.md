@@ -25,6 +25,9 @@ HTTP API and React pages. Mount it in an existing React app or run the stock app
   restart resubmits interrupted work without duplicates.
 - **One poll.** A single `list()` read every two seconds updates every open issuance, whatever their
   number. diddaemon limits each account to 120 signed requests a minute.
+- **Expiry names the late side.** An offer lapses after diddaemon's exchange deadline. The reason says
+  whether the wallet, the issuer's approvers or the issuer's registry update was late, from the
+  client's `expiredPhase`. A retry makes a new offer.
 - **Bounded.** Submissions go through a bounded queue with a few workers (Effection). When it is full
   the API answers `503 busy`.
 - **Guarded.** A passcode gate serves nothing of the app before the passcode. Sessions are signed,
@@ -72,6 +75,15 @@ The organization's agent can issue to any identifier whose OOBI it has resolved.
 person by the wallet email on their record, so it first asks diddaemon for that email's OOBI
 (`discover`), then issues to the OOBI (`issue`). When the wallets belong to another diddaemon tenant,
 name it in `DD_HOLDER_TENANT`; that tenant's manager must allow the lookup. Issuing needs no permission.
+
+## Install
+
+```sh
+npm install @diddaemon/issuer @diddaemon/client
+```
+
+`@diddaemon/issuer` 0.2 needs `@diddaemon/client` 0.6. What changed is in the
+[changelog](https://github.com/diddaemon/issuer-recipe/blob/main/packages/issuer/CHANGELOG.md).
 
 ## Run the stock app
 
