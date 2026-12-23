@@ -196,6 +196,34 @@ test("polling stops while nothing is open and a failed list read changes nothing
     },
   ));
 
+test("a pending issuance reports its step from the queue to diddaemon's operation", () =>
+  withIssuer(
+    function* ({ issuer, fake, resident }) {
+      const ana = yield* resident();
+      const stepsOf = function* () {
+        const me = yield* ana.call<MeView>("GET", "/api/me");
+        return Object.fromEntries(Object.values(me.body.latest).map((item) => [item.offering, item.step]));
+      };
+      fake.hold = true;
+      yield* ana.call("POST", "/api/batches", { request: "everything", idempotencyKey: "click-0012" });
+      yield* fake.arrived();
+      assert.deepEqual(yield* stepsOf(), { permit: "submitting", residence: "queued", license: "queued" });
+
+      fake.hold = false;
+      fake.release();
+      yield* issuer.runner.idle();
+      assert.deepEqual(yield* stepsOf(), { permit: "delivering", residence: "delivering", license: "delivering" });
+
+      yield* issuer.runner.poll();
+      assert.deepEqual(yield* stepsOf(), { permit: "delivering", residence: "delivering", license: "delivering" }, "still pending at diddaemon");
+
+      fake.acceptAll();
+      yield* issuer.runner.poll();
+      assert.deepEqual(yield* stepsOf(), { permit: null, residence: null, license: null });
+    },
+    { runner: { workers: 1 } },
+  ));
+
 test("the client's listed credentials map to the runner's view", async () => {
   const { remoteCredential } = await import("../src/server/diddaemon.ts");
   const row = {

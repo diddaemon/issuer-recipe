@@ -31,6 +31,27 @@ HTTP API and React pages. Mount it in an existing React app or run the stock app
   httpOnly, SameSite=Strict cookies. Mutations refuse foreign origins and non-JSON bodies. Login,
   staff and sign-in attempts are limited per client. Every answer carries `X-Robots-Tag: noindex`.
 - **Staff console.** A separate passcode opens a list of every issuance with revoke and issue again.
+- **Every wait is shown.** A pending issuance reports its step: `queued`, `finding_wallet` and
+  `submitting` from the recipe's own queue, then `delivering` for all of diddaemon's operation,
+  which its issuer client reports only as pending. The pages show it per credential, with placeholders the shape of what is loading,
+  buttons that say what they are doing, and a reason and "Try again" when a load fails.
+
+## React
+
+`@diddaemon/issuer/react` is three layers, each knowing only the one below:
+
+| Layer | Where | What |
+|---|---|---|
+| Data access | `data/` | `IssuerApi`: one function per route, no state |
+| Loading state | `state/` | `Resource`: one remote value that is pending, ready or failed; `IssuerStore`: a resource per thing the server holds, and the commands that change them |
+| React | `hooks/`, `ui/`, `pages/` | Hooks that read resources and run commands; the loading primitives; the pages |
+
+Hooks that read (`useIssuer`, `useSession`, `useRecords`, `useStaffIssuances`) suspend until loaded,
+so wrap what uses them in `<AsyncBoundary fallback={...}>` (Suspense plus "Try again") or your own
+`<Suspense>`. Actions run as React transitions: `useCommand` gives `{ run, pending, error }`, the two
+forms use `useActionState`, and issuing and revoking show at once through `useOptimistic`. The
+primitives are `Spinner`, `Skeleton`, `LoadingRegion`, `PendingButton`, `StatusLine` and
+`AsyncBoundary`; `IssuerRoutes` needs none of this from you.
 
 ## API
 
@@ -71,8 +92,9 @@ optionally `WALLET_URL`. Secrets are read from files and never logged.
 
 ```sh
 npm test            # definition validation, batch runner against a fake diddaemon, HTTP auth, browser boundary
+npm run test:browser # builds, then the loading states of the stock app in Chromium (npx playwright install chromium once)
 npm run typecheck
-npm run pack:issuer # writes ../dist/diddaemon-issuer-0.1.0.tgz
+npm run pack:issuer # writes ../dist/diddaemon-issuer-0.2.0.tgz
 ```
 
 ## License

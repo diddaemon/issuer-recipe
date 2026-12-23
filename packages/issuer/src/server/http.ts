@@ -16,7 +16,7 @@ import {
   type SessionView,
   type StaffView,
 } from "../core/index.ts";
-import { gatePage } from "./html.ts";
+import { GATE_SCRIPT_SOURCE, gatePage } from "./html.ts";
 import { BusyError, RevokeError, type Runner } from "./runner.ts";
 import { createLimiter, maskEmail, parseCookies, passcodeMatches, seal, unseal } from "./session.ts";
 import type { BatchRow, IssuanceRow, IssuanceStore, Person, RecordSource } from "./store.ts";
@@ -145,6 +145,7 @@ export function createHandler(options: HandlerOptions) {
     batch: row.batchId,
     offering: row.offering,
     state: row.state,
+    step: runner.stepOf(row),
     failure: row.failure,
     reason: row.reason,
     said: row.said,
@@ -242,7 +243,7 @@ export function createHandler(options: HandlerOptions) {
         "content-type": "text/html; charset=utf-8",
         "cache-control": "no-store",
         "content-security-policy":
-          "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+          `default-src 'none'; style-src 'unsafe-inline'; script-src ${GATE_SCRIPT_SOURCE}; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`,
       },
     });
 

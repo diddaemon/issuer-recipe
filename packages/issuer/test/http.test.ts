@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { until } from "effection";
 import type { PublicIssuer, SessionView } from "../src/core/index.ts";
 import { PASSCODE, SECRET, STAFF, withIssuer } from "./harness.ts";
@@ -33,6 +34,10 @@ test("the gate: pages show only the passcode form, the API refuses, and the cook
     assert.match(html, /name="passcode"/);
     assert.match(html, /value="\/departments\/permits-office"/);
     assert.match(html, /A demonstration. Not a government service./);
+    const script = /<script>([\s\S]*)<\/script>/.exec(html)![1]!;
+    const allowed = `script-src 'sha256-${createHash("sha256").update(script).digest("base64")}';`;
+    assert.ok(page.headers.get("content-security-policy")!.includes(allowed), "only the gate's own script may run");
+    assert.match(html, /<p class="status" role="status" id="gate-status"><\/p>/);
     assert.equal((yield* c.call("GET", "/api/me")).status, 401);
     assert.equal((yield* c.call("POST", "/api/session", { email: "ana@example.test" })).status, 401);
     assert.deepEqual((yield* c.call<SessionView>("GET", "/api/session")).body, { gate: false, person: null });

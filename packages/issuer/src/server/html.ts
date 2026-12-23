@@ -1,8 +1,34 @@
+import { createHash } from "node:crypto";
 import type { IssuerDefinition } from "../core/definition.ts";
 import { themeCss } from "../core/theme.ts";
 
 export const escapeHtml = (value: string) =>
   value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+
+/**
+ * Shows that the passcode is being checked: the button says so and takes no second submission, a
+ * status line announces it, and a slow answer is named. The form posts the same without it.
+ */
+const GATE_SCRIPT = `(function(){
+var form=document.querySelector("form"),button=form.querySelector("button"),status=document.getElementById("gate-status"),label=button.textContent,sent=false,slow=0;
+form.addEventListener("submit",function(event){
+if(sent){event.preventDefault();return}
+sent=true;
+button.setAttribute("aria-disabled","true");
+button.textContent="Checking\u2026";
+status.textContent="Checking your passcode\u2026";
+slow=setTimeout(function(){status.textContent="Still checking. This is taking longer than usual."},8000);
+});
+window.addEventListener("pageshow",function(){
+sent=false;clearTimeout(slow);
+button.removeAttribute("aria-disabled");
+button.textContent=label;
+status.textContent="";
+});
+})();`;
+
+/** The `script-src` source that allows the gate's one inline script and nothing else. */
+export const GATE_SCRIPT_SOURCE = `'sha256-${createHash("sha256").update(GATE_SCRIPT).digest("base64")}'`;
 
 /**
  * The passcode gate, rendered by the server so that nothing of the portal is served before the
@@ -26,9 +52,11 @@ form{background:var(--issuer-surface);border:1px solid var(--issuer-border);bord
 h1{font-family:var(--issuer-heading-font);margin:0 0 .5rem;font-size:1.5rem}
 p{line-height:1.5}label{display:block;font-weight:600;margin:1.25rem 0 .4rem}
 input{width:100%;font:inherit;padding:.7rem .8rem;border:1px solid var(--issuer-muted);border-radius:.4rem;background:#fff;color:#111}
-button{margin-top:1.25rem;font:inherit;font-weight:700;padding:.7rem 1.6rem;border:0;border-radius:999px;background:var(--issuer-brand);color:var(--issuer-brand-text);cursor:pointer}
+button{margin-top:1.25rem;min-width:9.5rem;font:inherit;font-weight:700;padding:.7rem 1.6rem;border:0;border-radius:999px;background:var(--issuer-brand);color:var(--issuer-brand-text);cursor:pointer}
 :focus-visible{outline:3px solid var(--issuer-focus);outline-offset:2px}
+button[aria-disabled="true"]{opacity:.55;cursor:progress}
 .error{color:var(--issuer-danger);font-weight:600}
+.status{min-height:1.5em;margin:.75rem 0 0;color:var(--issuer-muted)}
 </style></head><body>
 <div class="notice" role="note">${escapeHtml(brand.notice)}</div>
 <main><form method="post" action="${escapeHtml(options.action)}">
@@ -39,5 +67,6 @@ ${error}
 <input id="passcode" name="passcode" type="password" autocomplete="off" required autofocus${options.error ? ' aria-describedby="gate-error"' : ""}>
 <input type="hidden" name="next" value="${escapeHtml(options.next)}">
 <button type="submit">Continue</button>
-</form></main></body></html>`;
+<p class="status" role="status" id="gate-status"></p>
+</form></main><script>${GATE_SCRIPT}</script></body></html>`;
 }

@@ -1,5 +1,5 @@
 import type { IssuerDefinition } from "./definition.ts";
-import type { BatchCounts, FailureCode, IssuanceState } from "./batch.ts";
+import type { BatchCounts, FailureCode, IssuanceState, IssuanceStep } from "./batch.ts";
 
 /** `GET /api/issuer` */
 export interface PublicIssuer {
@@ -31,6 +31,8 @@ export interface IssuanceView {
   batch: string;
   offering: string;
   state: IssuanceState;
+  /** Where a pending issuance stands; null in every other state. */
+  step: IssuanceStep | null;
   /** A stable code, set when failed or expired. */
   failure: FailureCode | null;
   /** For people, set when failed or expired. */

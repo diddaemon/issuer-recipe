@@ -1,4 +1,4 @@
-import { resource, sleep, spawn, type Operation } from "effection";
+import { resource, sleep, useScope, type Operation } from "effection";
 import { DiddaemonError, type IssuerConnection, type RemoteCredential } from "./diddaemon.ts";
 
 /**
@@ -12,9 +12,11 @@ export function useDemoConnection(options: { acceptAfterMs?: number } = {}): Ope
     const ops = new Map<string, RemoteCredential>();
     let counter = 0;
     const said = () => `EDemoCredential${String(++counter).padStart(29, "0")}`;
-    const later = function* (body: () => void): Operation<void> {
-      yield* spawn(function* () {
-        yield* sleep(acceptAfterMs);
+    // Timers belong to the stand-in, not to whoever called it: a revoke's caller ends at once.
+    const scope = yield* useScope();
+    const later = (afterMs: number, body: () => void) => {
+      void scope.run(function* () {
+        yield* sleep(afterMs);
         body();
       });
     };
@@ -29,7 +31,7 @@ export function useDemoConnection(options: { acceptAfterMs?: number } = {}): Ope
         if (ops.has(input.operationId)) return;
         const op: RemoteCredential = { operationId: input.operationId, state: "pending", reason: null, said: null };
         ops.set(input.operationId, op);
-        yield* later(() => {
+        later(acceptAfterMs, () => {
           op.state = "issued";
           op.said = said();
         });
@@ -42,7 +44,7 @@ export function useDemoConnection(options: { acceptAfterMs?: number } = {}): Ope
         if (!op) throw new DiddaemonError(404, "not_found");
         if (op.state !== "issued") throw new DiddaemonError(409, "not_issued");
         op.state = "revoking";
-        yield* later(() => {
+        later(acceptAfterMs, () => {
           op.state = "revoked";
         });
       },
